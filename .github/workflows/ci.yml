@@ -20,13 +20,6 @@ jobs:
     env:
       PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     steps:
-      - name: Prepare isolated Ubuntu build environment
-        shell: bash
-        run: |
-          set -euo pipefail
-          export DEBIAN_FRONTEND=noninteractive
-          apt-get update
-          apt-get install -y ca-certificates sudo git curl jq gh unzip zip xz-utils build-essential
       - name: Check out source and exact pinned Common
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -38,8 +31,10 @@ jobs:
 
       - name: Install Linux UI dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libgtk-4-dev libgeocode-glib-dev pkg-config xvfb dbus-x11
+          for p in libgtk-4-dev libgeocode-glib-dev pkg-config xvfb dbus-x11; do
+            status=$(dpkg-query -W -f='${Status}' "$p" 2>/dev/null || true)
+            [[ "$status" == 'install ok installed' ]] || { echo "::error::Missing native prerequisite $p"; exit 1; }
+          done
 
       - name: Configure
         run: cmake -S . -B build -DBUILD_TESTING=ON -DSYSTEM_SETTINGS_WARNINGS_AS_ERRORS=ON -DSYSTEM_SETTINGS_BUILD_PROFILE=generic
@@ -148,11 +143,6 @@ jobs:
           path: build/release-assets/*
           if-no-files-found: error
 
-    container:
-      image: ubuntu:24.04
-    defaults:
-      run:
-        shell: bash
   static-analysis:
     name: Clang static analysis
     runs-on: [self-hosted, Linux, X64, linux-native]
@@ -160,13 +150,6 @@ jobs:
     env:
       PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     steps:
-      - name: Prepare isolated Ubuntu build environment
-        shell: bash
-        run: |
-          set -euo pipefail
-          export DEBIAN_FRONTEND=noninteractive
-          apt-get update
-          apt-get install -y ca-certificates sudo git curl jq gh unzip zip xz-utils build-essential
       - name: Check out source and exact pinned Common
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -174,8 +157,10 @@ jobs:
 
       - name: Install Clang analysis dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y clang clang-tidy jq libgtk-4-dev libgeocode-glib-dev pkg-config
+          for p in clang clang-tidy jq libgtk-4-dev libgeocode-glib-dev pkg-config; do
+            status=$(dpkg-query -W -f='${Status}' "$p" 2>/dev/null || true)
+            [[ "$status" == 'install ok installed' ]] || { echo "::error::Missing native prerequisite $p"; exit 1; }
+          done
 
       - name: Configure compilation database
         run: |
@@ -210,11 +195,6 @@ jobs:
                 --checks='-*,clang-analyzer-*,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling' \
                 --warnings-as-errors='clang-analyzer-*,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'
 
-    container:
-      image: ubuntu:24.04
-    defaults:
-      run:
-        shell: bash
   windows:
     name: Windows build and test
     runs-on: [self-hosted, Windows, X64, leviathan]
@@ -248,13 +228,6 @@ jobs:
     env:
       PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     steps:
-      - name: Prepare isolated Ubuntu build environment
-        shell: bash
-        run: |
-          set -euo pipefail
-          export DEBIAN_FRONTEND=noninteractive
-          apt-get update
-          apt-get install -y ca-certificates sudo git curl jq gh unzip zip xz-utils build-essential
       - name: Check out source and exact pinned Common
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -262,8 +235,10 @@ jobs:
 
       - name: Install Linux UI dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libgtk-4-dev libgeocode-glib-dev pkg-config xvfb dbus-x11
+          for p in libgtk-4-dev libgeocode-glib-dev pkg-config xvfb dbus-x11; do
+            status=$(dpkg-query -W -f='${Status}' "$p" 2>/dev/null || true)
+            [[ "$status" == 'install ok installed' ]] || { echo "::error::Missing native prerequisite $p"; exit 1; }
+          done
 
       - name: Configure ASan and UBSan
         run: |
@@ -294,11 +269,6 @@ jobs:
           UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
         run: ctest --test-dir build-sanitized --output-on-failure -R linux-shell
 
-    container:
-      image: ubuntu:24.04
-    defaults:
-      run:
-        shell: bash
   publish:
     name: Publish exact tested release
     needs: [linux, static-analysis, windows, sanitizers]
