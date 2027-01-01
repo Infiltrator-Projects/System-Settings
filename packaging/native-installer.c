@@ -644,8 +644,8 @@ int main(int argc, char **argv)
             (void)remove_tree(work);
             fail("APT installation failed.");
         }
-        if (access("/Programs/system-settings", X_OK) != 0 ||
-            access("/System/Commands/system-settings-time", X_OK) != 0) {
+        if (access("/Programs/System Settings", X_OK) != 0 ||
+            access("/System/Commands/System Settings/Set Time", X_OK) != 0) {
             (void)remove_tree(work);
             fail("native package did not install System Settings into the InfiltratorOS executable namespaces.");
         }

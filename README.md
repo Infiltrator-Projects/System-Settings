@@ -358,7 +358,7 @@ and `--extract DIRECTORY` modes need no elevation.
 
 ## Native Linux installation paths
 
-The Linux GUI installs at `/Programs/system-settings`. Its `system-settings-time` command helper installs at `/System/Commands/system-settings-time`. Debian and hardware-native installation create the InfiltratorOS native directory skeleton when needed and add `/System/Commands:/Programs` to future login-shell PATHs. No System Settings executable or compatibility link is installed under `/usr/bin`; the desktop launcher uses `/Programs/system-settings` directly.
+The Linux GUI installs at `/Programs/System Settings`. Its `system-settings-time` command helper installs at `/System/Commands/System Settings/Set Time`. Debian and hardware-native installation create the InfiltratorOS native directory skeleton when needed and add `/System/Commands:/Programs` to future login-shell PATHs. No System Settings executable or compatibility link is installed under `/usr/bin`; the desktop launcher uses `/Programs/System Settings` directly.
 
 The normal host Gregorian calendar and standard system time remain usable without
 optional modules. This application contains no custom calendar or clock fallback

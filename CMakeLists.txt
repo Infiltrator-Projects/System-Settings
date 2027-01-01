@@ -457,8 +457,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     unset(SS_SHELL_LIBRARY_DIRECT_LINKS)
 
     infiltrator_install_native_filesystem_skeleton()
-    install(TARGETS system-settings
-        RUNTIME DESTINATION "/Programs")
+    install(PROGRAMS "$<TARGET_FILE:system-settings>" DESTINATION "/Programs" RENAME "System Settings")
     install(FILES data/infiltrator-native-path.sh
         DESTINATION "/etc/profile.d"
         RENAME "91-infiltrator-system-settings-path.sh")
@@ -676,8 +675,7 @@ endif()
 
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    install(TARGETS system-settings-time
-        RUNTIME DESTINATION "/System/Commands")
+    install(PROGRAMS "$<TARGET_FILE:system-settings-time>" DESTINATION "/System/Commands/System Settings" RENAME "Set Time")
 else()
     install(TARGETS system-settings-time
         RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
